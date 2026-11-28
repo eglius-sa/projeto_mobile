@@ -10,13 +10,20 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 //import org.springframework.web.multipart.MultipartFile;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.web.multipart.MultipartFile;
 
 //import java.io.IOException;
 //import java.nio.file.Files;
 //import java.nio.file.Path;
 //import java.nio.file.Paths;
 //import java.nio.file.StandardCopyOption;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class LivroService {
@@ -28,10 +35,54 @@ public class LivroService {
         return livroRepository.findAll(Sort.by("titulo").ascending());
     }
 
-    public Livro cadastrarLivro(Livro livro){
+    private String salvarImagem(MultipartFile imagem) {
+
+        if (imagem == null || imagem.isEmpty()) {
+            return null;
+        }
+
+        try {
+            Path diretorio = Paths.get("uploads/livros");
+
+            Files.createDirectories(diretorio);
+
+            String extensao = "";
+
+            String nomeOriginal = imagem.getOriginalFilename();
+
+            if (nomeOriginal != null && nomeOriginal.contains(".")) {
+                extensao = nomeOriginal.substring(
+                        nomeOriginal.lastIndexOf(".")
+                );
+            }
+
+            String nomeArquivo = UUID.randomUUID() + extensao;
+
+            Path destino = diretorio.resolve(nomeArquivo);
+
+            Files.copy(
+                    imagem.getInputStream(),
+                    destino,
+                    StandardCopyOption.REPLACE_EXISTING
+            );
+
+            return nomeArquivo;
+
+        } catch (IOException e) {
+            throw new RuntimeException("Erro ao salvar imagem", e);
+        }
+    }
+
+    public Livro cadastrarLivro(Livro livro, MultipartFile imagem){
         if(livroRepository.existsByIsbn(livro.getIsbn())){
             throw new IllegalArgumentException("ISBN já cadastrado");
         }
+
+        if(imagem != null && !imagem.isEmpty()){
+            String nomeImagem = salvarImagem(imagem);
+            livro.setImagem(nomeImagem);
+        }
+
         return livroRepository.save(livro);
     }
 
@@ -39,7 +90,7 @@ public class LivroService {
     //   return livroRepository.findById(id).orElse(null);
     //}
 
-    public Livro atualizarLivro(Long id, Livro livroAtualizado){
+    public Livro atualizarLivro(Long id, Livro livroAtualizado, MultipartFile imagem){
         Livro livro = livroRepository.findById(id)
                 .orElseThrow(() -> new LivroNaoEncontradoException(id));
 
@@ -52,6 +103,11 @@ public class LivroService {
         livro.setEdicao(livroAtualizado.getEdicao());
         livro.setAno(livroAtualizado.getAno());
         livro.setExemplar(livroAtualizado.getExemplar());
+
+        if(imagem != null && !imagem.isEmpty()){
+            String nomeImagem = salvarImagem(imagem);
+            livro.setImagem(nomeImagem);
+        }
 
         return livroRepository.save(livro);
     }

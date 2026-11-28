@@ -7,7 +7,9 @@ import jakarta.validation.Valid;
 //import org.springframework.beans.factory.annotation.Autowired;
 //import org.springframework.http.HttpStatus;
 //import org.springframework.http.ResponseEntity;
+import org.apache.coyote.Request;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 //import java.util.List;
 //package br.uel.Livro.Controller;
@@ -18,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 //import org.springframework.http.ResponseEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 //import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
@@ -37,16 +40,18 @@ public class LivroController {
         return ResponseEntity.ok(service.listarLivros());
     }
 
-    @PostMapping
-    public ResponseEntity<Livro> cadastrar(@Valid @RequestBody Livro livro) {
-        Livro salvo = service.cadastrarLivro(livro);
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Livro> cadastrar(@Valid @RequestBody Livro livro,
+                                           @RequestParam(value = "imagem", required = false) MultipartFile imagem) {
+        Livro salvo = service.cadastrarLivro(livro, imagem);
         return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Livro> atualizar(@PathVariable Long id, @Valid
-            @RequestBody Livro livro) {
-        Livro atualizado = service.atualizarLivro(id, livro);
+    public ResponseEntity<Livro> atualizar(@PathVariable Long id,
+                                           @Valid @RequestBody Livro livro,
+                                           @RequestParam(value = "imagem", required = false) MultipartFile imagem) {
+        Livro atualizado = service.atualizarLivro(id, livro, imagem);
         return ResponseEntity.ok(atualizado);
 
     }
