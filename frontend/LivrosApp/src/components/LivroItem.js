@@ -1,25 +1,39 @@
-import { View, Text, StyleSheet, Pressable } from "react-native";
+import { View, Text, StyleSheet, Pressable, Image } from "react-native";
 
 export default function LivroItem({ livro, onPress, onDelete }) {
   return (
     <View style={styles.itemContainer}>
-      <View style={styles.itemHeader}>
-        <Text style={styles.itemTitulo}>{livro.titulo}</Text>
+      <Image
+        source={
+          livro.imagem
+                      //`http://IP_DO_SERVIDOR:8080/uploads/livros/${livro.imagem}`
+            ? { uri: `http://192.168.1.19:8080/uploads/livros/${livro.imagem}` }
+            : require("../../../assets/sem_capa.jpg")
+        }
+        style={styles.capa}
+        resizeMode="cover"
+      />
 
-        <View style={styles.buttonsContainer}>
-          <Pressable onPress={onPress} style={styles.editButton}>
-            <Text style={styles.editText}>Editar</Text>
-          </Pressable>
-          <Pressable onPress={onDelete} style={styles.deleteButton}>
-            <Text style={styles.deleteText}>Excluir</Text>
-          </Pressable>
+      <View style={styles.itemContainer}>
+        <View style={styles.itemHeader}>
+          <Text style={styles.itemTitulo}>{livro.titulo}</Text>
+
+          <View style={styles.buttonsContainer}>
+            <Pressable onPress={onPress} style={styles.editButton}>
+              <Text style={styles.editText}>Editar</Text>
+            </Pressable>
+            <Pressable onPress={onDelete} style={styles.deleteButton}>
+              <Text style={styles.deleteText}>Excluir</Text>
+            </Pressable>
+          </View>
         </View>
-      </View>
 
-      <Text style={styles.itemIsbn}>{livro.Isbn}</Text>
-      {livro.ano && livro.adicao && (
-        <Text style={styles.itemAutor}>Autor {livro.autor}</Text>
-      )}
+        <Text style={styles.itemISBN}>ISBN: {livro.Isbn}</Text>
+        <Text style={styles.itemAutor}>Autor: {livro.autor}</Text>
+        <Text style={styles.itemAutor}>Autor: {livro.autor}</Text>
+        <Text style={styles.itemAutor}>Ano: {livro.ano}</Text>
+        <Text style={styles.itemAutor}>Edição: {livro.edicao}</Text>
+      </View>
     </View>
   );
 }
@@ -31,6 +45,12 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginBottom: 8,
     elevation: 1,
+  },
+  capa: {
+    width: 85,
+    height: 120,
+    borderRadius: 6,
+    backgroundColor: "#E5E7EB",
   },
   itemHeader: {
     flexDirection: "row",

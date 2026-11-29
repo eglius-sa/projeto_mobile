@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as ImagePicker from "expo-image-picker";
 import {
   View,
   StatusBar,
@@ -6,13 +7,16 @@ import {
   TextInput,
   StyleSheet,
   Pressable,
+  Image,
+  ScrollView
 } from "react-native";
 import { api } from "../service/api";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const PLACEHOLDER_COLOR = "#9CA3AF";
+const URL_IMAGENS = "http://192.168.1.19:8080/uploads/livros/";
 
-export default function CLivroFormScreen({ route, navigation }) {
+export default function LivroFormScreen({ route, navigation }) {
   const { mode, livro, onSuccess } = route.params || {};
 
   const [titulo, setTitulo] = useState(livro?.titulo || "");
@@ -21,8 +25,22 @@ export default function CLivroFormScreen({ route, navigation }) {
   const [edicao, setEdicao] = useState(livro?.edicao || "");
   const [ano, setAno] = useState(livro?.ano || "");
   const [exemplar, setExemplar] = useState(livro?.exemplar || "");
+  const [imagem, setImagem] = useState(null);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
+
+  async function selecionarImagem(){
+    const resultado = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      aspect: [3, 4],
+      quality: 0.8,
+    })
+
+    if (!resultado.canceled) {
+      setImagem(resultado.assets[0]);
+    }
+  }
 
   async function handleSave() {
   const payload = {
@@ -37,13 +55,32 @@ export default function CLivroFormScreen({ route, navigation }) {
   try {
     setSaving(true);
 
+    let livroSalvo;
     if (mode === "edit" && livro?.id) {
-      await api.put(`/livro/${livro.id}`, payload);
-      onSuccess?.("Livro atualizado com sucesso!");
+      const resposta = await api.put(`/Livros/${livro.id}`, payload);
+      livroSalvo = resposta.data;
     } else {
-      await api.post("/livro", payload);
-      onSuccess?.("Livro cadastrado com sucesso!");
+      const resposta = await api.post("/Livros", payload);
+      livroSalvo = resposta.data;
     }
+
+    if(imagem){
+      const formData = new FormData();
+      formData.append("imagem", {
+        uri: imagem.uri,
+        name: imagem.fileName || "capa.jpg",
+        type: imagem.mimeType || "image/jpeg",
+      });
+
+      await api.post (
+        `/Livros/${livroSalvo.id}/imagem`,
+        formData
+      );
+    }
+
+    onSuccess?.(mode === "edit" ? "Livro atualizado com sucesso!" : 
+      "Livro cadastrado com sucesso!");
+
 
     navigation.goBack();
   } catch (error) {
@@ -55,11 +92,18 @@ export default function CLivroFormScreen({ route, navigation }) {
   } finally {
     setSaving(false);
   }
+
+  
 }
 
+  const previewImagem = imagem
+      ? { uri: imagem.uri }
+      : livro?.imagem
+        ? { uri: `${URL_IMAGENS}${livro.imagem}` }
+        : null;
   return (
     <SafeAreaView style={styles.safeArea} edges={["bottom", "top"]}>
-      <View style={styles.container}>
+      <ScrollView style={styles.container}>
         <StatusBar style={styles.statusBar} />
         <Text style={styles.title}>
           {mode === "edit" ? "Editar Livro" : "Novo Livro"}
@@ -69,6 +113,32 @@ export default function CLivroFormScreen({ route, navigation }) {
             <Text style={styles.errorBannerText}>{errors.general}</Text>
           </View>
         )}
+
+        <Text style={styles.label}>Capa do livro</Text>
+
+        {previewImagem ? (
+          <Image
+            source={previewImagem}
+            style={styles.capa}
+            resizeMode="cover"
+          />
+        ) : (
+          <Image
+            source={require("../../../assets/sem_capa.jpg")}
+            style={styles.capa}
+            resizeMode="cover"
+          />
+        )}
+
+        <Pressable
+          style={styles.imageButton}
+          onPress={selecionarImagem}
+        >
+          <Text style={styles.imageButtonText}>
+            {previewImagem ? "Alterar imagem" : "Selecionar imagem"}
+          </Text>
+        </Pressable>
+
         <Text style={styles.label}>Título</Text>
         <TextInput
           style={styles.input}
@@ -115,6 +185,16 @@ export default function CLivroFormScreen({ route, navigation }) {
         />
         {errors.ano && <Text style={styles.errorText}>{errors.ano}</Text>}
 
+
+        <Text style={styles.label}>Exemplares</Text>
+        <TextInput
+          style={styles.input}
+          value={String(exemplar)}
+          onChangeText={setExemplar}
+          placeholder="Quantidade de exemplares"
+          keyboardType="numeric"
+        />
+        {errors.exemplar && (<Text style={styles.errorText}>{errors.exemplar}</Text>)}
         <Pressable
           style={[styles.button, saving && styles.buttonDisabled]}
           onPress={handleSave}
@@ -124,7 +204,7 @@ export default function CLivroFormScreen({ route, navigation }) {
             {saving ? "Salvando..." : "Salvar"}
           </Text>
         </Pressable>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -146,6 +226,40 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: "700",
     marginTop: 12,
+  },
+  capa: {
+    width: 120,
+    height: 160,
+    borderRadius: 8,
+    alignSelf: "center",
+    marginVertical: 10,
+    backgroundColor: "#E5E7EB",
+  },
+  placeholder: {
+  width: 120,
+  height: 160,
+  borderRadius: 8,
+  alignSelf: "center",
+  marginVertical: 10,
+  backgroundColor: "#E5E7EB",
+  justifyContent: "center",
+  alignItems: "center",
+  padding: 8,
+  },
+  placeholderText: {
+    color: "#6B7280",
+    textAlign: "center",
+    fontSize: 12,
+  },
+  imageButton: {
+    backgroundColor: "#E5E7EB",
+    padding: 10,
+    borderRadius: 8,
+    alignItems: "center",
+  },
+  imageButtonText: {
+    color: "#2563EB",
+    fontWeight: "600",
   },
   errorBanner: {
     backgroundColor: "#FEE2E2",
