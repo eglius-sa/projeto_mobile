@@ -76,8 +76,10 @@ export default function LivroListScreen({ navigation }) {
 
   function alternarOrdenacao() {
     setCriterioOrdem((prev) => {
-      if (prev === "padrao") return "titulo";
-      if (prev === "titulo") return "autor";
+      if (prev === "padrao") return "tituloAsc";
+      if (prev === "tituloAsc") return "tituloDesc";
+      if (prev === "tituloDesc") return "autorAsc";
+      if (prev === "autorAsc") return "autorDesc";
       return "padrao";
     });
   }
@@ -92,13 +94,23 @@ export default function LivroListScreen({ navigation }) {
       return valorCampo?.toLowerCase().includes(termo);
     })
     .sort((a, b) => {
-      if (criterioOrdem === "titulo") {
+      if (criterioOrdem === "tituloAsc") {
         return (a.titulo || "").localeCompare(b.titulo || "", "pt-BR", {
           sensitivity: "base",
         });
       }
-      if (criterioOrdem === "autor") {
+      if (criterioOrdem === "tituloDesc") {
+        return (b.titulo || "").localeCompare(a.titulo || "", "pt-BR", {
+          sensitivity: "base",
+        });
+      }
+      if (criterioOrdem === "autorAsc") {
         return (a.autor || "").localeCompare(b.autor || "", "pt-BR", {
+          sensitivity: "base",
+        });
+      }
+      if (criterioOrdem === "autorDesc") {
+        return (b.autor || "").localeCompare(a.autor || "", "pt-BR", {
           sensitivity: "base",
         });
       }
@@ -152,9 +164,13 @@ export default function LivroListScreen({ navigation }) {
     const textoOrdenacao =
     criterioOrdem === "padrao"
       ? "Ordem: Padrão"
-      : criterioOrdem === "titulo"
-      ? "Ordem: Título (A-Z)"
-      : "Ordem: Autor (A-Z)";
+      : criterioOrdem === "tituloAsc"
+      ? "Título (A-Z)"
+      : criterioOrdem === "tituloDesc"
+      ? "Título (Z-A)"
+      : criterioOrdem === "autorAsc"
+      ? "Autor (A-Z)"
+      : "Autor (Z-A)";
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["bottom", "top"]}>
