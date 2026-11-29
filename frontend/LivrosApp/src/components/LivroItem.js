@@ -3,7 +3,8 @@ import { View, Text, StyleSheet, Pressable, Image } from "react-native";
 export default function LivroItem({ livro, onPress, onDelete }) {
   return (
     <View style={styles.itemContainer}>
-      <Image
+      <View style={styles.conteudo}>
+        <Image
         source={
           livro.imagem
                       //`http://IP_DO_SERVIDOR:8080/uploads/livros/${livro.imagem}`
@@ -12,12 +13,14 @@ export default function LivroItem({ livro, onPress, onDelete }) {
         }
         style={styles.capa}
         resizeMode="cover"
-      />
-
-      <View style={styles.itemContainer}>
-        <View style={styles.itemHeader}>
+        />
+        <View style={styles.dados}>
           <Text style={styles.itemTitulo}>{livro.titulo}</Text>
-
+          <Text style={styles.itemISBN}>ISBN: {livro.isbn}</Text>
+          <Text style={styles.itemAutor}>Autor: {livro.autor}</Text>
+          <Text style={styles.itemAutor}>Edição: {livro.edicao}</Text>
+          <Text style={styles.itemAutor}>Ano: {livro.ano}</Text>
+          <Text style={styles.itemAutor}>Exemplar: {livro.exemplar}</Text>
           <View style={styles.buttonsContainer}>
             <Pressable onPress={onPress} style={styles.editButton}>
               <Text style={styles.editText}>Editar</Text>
@@ -27,12 +30,7 @@ export default function LivroItem({ livro, onPress, onDelete }) {
             </Pressable>
           </View>
         </View>
-
-        <Text style={styles.itemISBN}>ISBN: {livro.isbn}</Text>
-        <Text style={styles.itemAutor}>Autor: {livro.autor}</Text>
-        <Text style={styles.itemAutor}>Edição: {livro.edicao}</Text>
-        <Text style={styles.itemAutor}>Ano: {livro.ano}</Text>
-        <Text style={styles.itemAutor}>Exemplar: {livro.exemplar}</Text>
+        
       </View>
     </View>
   );
@@ -47,15 +45,18 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   capa: {
-    width: 85,
-    height: 120,
+    width: 130,
+    height: 175,
     borderRadius: 6,
     backgroundColor: "#E5E7EB",
+    marginRight: 12,
   },
-  itemHeader: {
+  conteudo: {
     flexDirection: "row",
-    justifyContent: "space-between", // nome à esquerda, grupo de botões à direita
-    alignItems: "center",
+    alignItems: "flex-start",
+  },
+  dados: {
+    flex: 1,
   },
   itemTitulo: {
     fontSize: 18,
@@ -63,8 +64,8 @@ const styles = StyleSheet.create({
   },
   buttonsContainer: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
+    marginTop: 12,
+    gap: 12,
   },
   itemISBN: {
     color: "#4B5563",
@@ -75,12 +76,16 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   editButton: {
-    paddingHorizontal: 4,
-    paddingVertical: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: "#DBEAFE",
+    borderRadius: 6,
   },
   deleteButton: {
-    paddingHorizontal: 4,
-    paddingVertical: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: "#fedbdb",
+    borderRadius: 6,
   },
   editText: {
     color: "#2563EB",
