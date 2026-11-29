@@ -161,7 +161,10 @@ export default function LivroListScreen({ navigation }) {
       <View style={styles.container}>
         <StatusBar style={styles.statusBar} />
         <View style={styles.header}>
-          <Text style={styles.title}>Lista de Livros</Text>
+            <View style={styles.headerText}>
+              <Text style={styles.title}>Minha Biblioteca</Text>
+              <Text style={styles.subtitle}>Gerencie seus livros</Text>
+            </View>
           <Pressable style={styles.addButton} onPress={handleAdd}>
             <Text style={styles.addButtonText}>Novo</Text>
           </Pressable>
@@ -249,14 +252,23 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginTop: 12,
+    marginTop: 0,
     marginBottom: 12,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: "700",
+  headerText: {
+    flex: 1,
   },
-
+  title: {
+  fontSize: 26,
+  fontWeight: "800",
+  color: "#1A237E",
+  letterSpacing: -0.5,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: "#6B7280",
+    marginTop: 4,
+  },
   successBanner: {
     backgroundColor: "#D1FAE5",
     borderRadius: 8,
@@ -272,14 +284,16 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   addButton: {
-    backgroundColor: "#2563EB",
+    backgroundColor: "#1A237E",
     paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
+    paddingVertical: 10,
+    borderRadius: 10,
+    marginLeft: 12,
   },
   addButtonText: {
     color: "#FFF",
     fontWeight: "600",
+    fontSize: 14,
   },
   loading: {
     marginTop: 32,
