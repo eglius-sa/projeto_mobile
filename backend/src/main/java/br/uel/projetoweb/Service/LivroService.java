@@ -35,6 +35,7 @@ public class LivroService {
         return livroRepository.findAll(Sort.by("titulo").ascending());
     }
 
+    //Salva imagem na pasta
     private String salvarImagem(MultipartFile imagem) {
 
         if (imagem == null || imagem.isEmpty()) {
@@ -73,14 +74,46 @@ public class LivroService {
         }
     }
 
-    public Livro cadastrarLivro(Livro livro, MultipartFile imagem){
-        if(livroRepository.existsByIsbn(livro.getIsbn())){
-            throw new IllegalArgumentException("ISBN já cadastrado");
+    public Livro salvarImagem(Long id, MultipartFile imagem) {
+
+        Livro livro = livroRepository.findById(id)
+                .orElseThrow(() -> new LivroNaoEncontradoException(id));
+
+        if (imagem == null || imagem.isEmpty()) {
+            throw new IllegalArgumentException("Imagem não enviada");
         }
 
-        if(imagem != null && !imagem.isEmpty()){
-            String nomeImagem = salvarImagem(imagem);
-            livro.setImagem(nomeImagem);
+        String imagemAntiga = livro.getImagem();
+
+        String nomeImagem = salvarImagem(imagem);
+
+        livro.setImagem(nomeImagem);
+
+        Livro livroSalvo = livroRepository.save(livro);
+
+        if (imagemAntiga != null) {
+            excluirImagem(imagemAntiga);
+        }
+
+        return livroSalvo;
+    }
+
+    private void excluirImagem(String nomeImagem) {
+
+        try{
+            Path diretorio = Paths.get("uploads/livros");
+            Path arquivo = diretorio.resolve(nomeImagem);
+
+            Files.deleteIfExists(arquivo);
+        } catch (IOException ex) {
+            throw new RuntimeException("Erro ao excluir imagem", ex);
+        }
+
+    }
+
+    public Livro cadastrarLivro(Livro livro){
+        if(livroRepository.existsByIsbn(livro.getIsbn())){
+            throw new IllegalArgumentException("ISBN já cadastrado");
         }
 
         return livroRepository.save(livro);
@@ -90,7 +123,7 @@ public class LivroService {
     //   return livroRepository.findById(id).orElse(null);
     //}
 
-    public Livro atualizarLivro(Long id, Livro livroAtualizado, MultipartFile imagem){
+    public Livro atualizarLivro(Long id, Livro livroAtualizado){
         Livro livro = livroRepository.findById(id)
                 .orElseThrow(() -> new LivroNaoEncontradoException(id));
 
@@ -104,17 +137,15 @@ public class LivroService {
         livro.setAno(livroAtualizado.getAno());
         livro.setExemplar(livroAtualizado.getExemplar());
 
-        if(imagem != null && !imagem.isEmpty()){
-            String nomeImagem = salvarImagem(imagem);
-            livro.setImagem(nomeImagem);
-        }
 
         return livroRepository.save(livro);
     }
 
     public void excluirLivro(Long id) {
-        if (!livroRepository.existsById(id)) {
-            throw new LivroNaoEncontradoException(id);
+        Livro livro = livroRepository.findById(id)
+                .orElseThrow(() -> new LivroNaoEncontradoException(id));
+        if(livro.getImagem() != null && !livro.getImagem().isBlank()){
+            excluirImagem(livro.getImagem());
         }
         livroRepository.deleteById(id);
     }

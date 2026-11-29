@@ -40,18 +40,21 @@ public class LivroController {
         return ResponseEntity.ok(service.listarLivros());
     }
 
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<Livro> cadastrar(@Valid @RequestBody Livro livro,
-                                           @RequestParam(value = "imagem", required = false) MultipartFile imagem) {
-        Livro salvo = service.cadastrarLivro(livro, imagem);
+    @PostMapping
+    public ResponseEntity<Livro> cadastrar(@Valid @RequestBody Livro livro) {
+        Livro salvo = service.cadastrarLivro(livro);
         return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
     }
 
+    @PostMapping("/{id}/imagem")
+    public ResponseEntity<Livro> enviarImagem(@PathVariable Long id, @RequestParam("imagem") MultipartFile imagem) {
+        Livro atualizado = service.salvarImagem(id, imagem);
+        return ResponseEntity.ok(atualizado);
+    }
     @PutMapping("/{id}")
-    public ResponseEntity<Livro> atualizar(@PathVariable Long id,
-                                           @Valid @RequestBody Livro livro,
-                                           @RequestParam(value = "imagem", required = false) MultipartFile imagem) {
-        Livro atualizado = service.atualizarLivro(id, livro, imagem);
+    public ResponseEntity<Livro> atualizar(@PathVariable Long id, @Valid
+    @RequestBody Livro livro) {
+        Livro atualizado = service.atualizarLivro(id, livro);
         return ResponseEntity.ok(atualizado);
 
     }
