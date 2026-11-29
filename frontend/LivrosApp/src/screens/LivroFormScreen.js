@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as ImagePicker from "expo-image-picker";
 import {
   View,
@@ -28,6 +28,11 @@ export default function LivroFormScreen({ route, navigation }) {
   const [imagem, setImagem] = useState(null);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+      setEdicao(String(livro?.edicao ?? ""));
+      setAno(String(livro?.ano ?? ""));
+  }, [livro?.id, livro?.edicao, livro?.ano])
 
   async function selecionarImagem(){
     const resultado = await ImagePicker.launchImageLibraryAsync({
@@ -78,8 +83,13 @@ export default function LivroFormScreen({ route, navigation }) {
       );
     }
 
-    onSuccess?.(mode === "edit" ? "Livro atualizado com sucesso!" : 
-      "Livro cadastrado com sucesso!");
+    if (typeof onSuccess === "function") {
+    onSuccess(
+      mode === "edit"
+        ? "Livro atualizado com sucesso!"
+        : "Livro cadastrado com sucesso!"
+    );
+}
 
 
     navigation.goBack();

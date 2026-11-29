@@ -28,11 +28,11 @@ export default function LivroItem({ livro, onPress, onDelete }) {
           </View>
         </View>
 
-        <Text style={styles.itemISBN}>ISBN: {livro.Isbn}</Text>
+        <Text style={styles.itemISBN}>ISBN: {livro.isbn}</Text>
         <Text style={styles.itemAutor}>Autor: {livro.autor}</Text>
-        <Text style={styles.itemAutor}>Autor: {livro.autor}</Text>
-        <Text style={styles.itemAutor}>Ano: {livro.ano}</Text>
         <Text style={styles.itemAutor}>Edição: {livro.edicao}</Text>
+        <Text style={styles.itemAutor}>Ano: {livro.ano}</Text>
+        <Text style={styles.itemAutor}>Exemplar: {livro.exemplar}</Text>
       </View>
     </View>
   );
