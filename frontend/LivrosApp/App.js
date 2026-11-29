@@ -1,6 +1,8 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
+import { View, Image } from "react-native";
+
 import LivroListScreen from "./src/screens/LivroListScreen";
 import LivroFormScreen from "./src/screens/LivroFormScreen";
 
@@ -20,12 +22,12 @@ export default function App() {
         <Stack.Screen
           name="LivroList"
           component={LivroListScreen}
-          options={{ title: "Gerenciamento de Clientes" }}
+          options={{ title: "Gerenciamento de Livros" }}
         />
         <Stack.Screen
           name="LivroForm"
           component={LivroFormScreen}
-          options={{ title: "Gerenciamento de Clientes" }}
+          options={{ title: "Gerenciamento de Livros" }}
         />
       </Stack.Navigator>
     </NavigationContainer>
