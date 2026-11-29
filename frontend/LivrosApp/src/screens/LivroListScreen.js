@@ -275,10 +275,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-  fontSize: 26,
-  fontWeight: "800",
-  color: "#1A237E",
-  letterSpacing: -0.5,
+    fontSize: 26,
+    fontWeight: "800",
+    color: "#1A237E",
+    letterSpacing: -0.5,
   },
   subtitle: {
     fontSize: 14,

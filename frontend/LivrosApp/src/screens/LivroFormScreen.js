@@ -115,9 +115,17 @@ export default function LivroFormScreen({ route, navigation }) {
     <SafeAreaView style={styles.safeArea} edges={["bottom", "top"]}>
       <ScrollView style={styles.container}>
         <StatusBar style={styles.statusBar} />
-        <Text style={styles.title}>
-          {mode === "edit" ? "Editar Livro" : "Novo Livro"}
-        </Text>
+        <View style={styles.header}>
+          <Text style={styles.title}>
+            {mode === "edit" ? "Editar Livro" : "Novo Livro"}
+          </Text>
+          <Text style={styles.subtitle}>
+            {mode === "edit"
+              ? "Atualize os dados do livro"
+              : "Preencha os dados para cadastrar"}
+          </Text>
+        </View>
+        
         {errors.general && (
           <View style={styles.errorBanner}>
             <Text style={styles.errorBannerText}>{errors.general}</Text>
@@ -155,6 +163,7 @@ export default function LivroFormScreen({ route, navigation }) {
           value={titulo}
           onChangeText={setTitulo}
           placeholder="Título do livro"
+          placeholderTextColor={PLACEHOLDER_COLOR}
         />
         {errors.titulo && <Text style={styles.errorText}>{errors.titulo}</Text>}
 
@@ -164,6 +173,7 @@ export default function LivroFormScreen({ route, navigation }) {
           value={autor}
           onChangeText={setAutor}
           placeholder="Nome do autor"
+          placeholderTextColor={PLACEHOLDER_COLOR}
         />
         {errors.autor && <Text style={styles.errorText}>{errors.autor}</Text>}
 
@@ -173,6 +183,7 @@ export default function LivroFormScreen({ route, navigation }) {
           value={isbn}
           onChangeText={setIsbn}
           placeholder="ISBN do livro"
+          placeholderTextColor={PLACEHOLDER_COLOR}
         />
         {errors.isbn && <Text style={styles.errorText}>{errors.isbn}</Text>}
 
@@ -182,6 +193,7 @@ export default function LivroFormScreen({ route, navigation }) {
           value={edicao}
           onChangeText={setEdicao}
           placeholder="Edição"
+          placeholderTextColor={PLACEHOLDER_COLOR}
         />
         {errors.edicao && <Text style={styles.errorText}>{errors.edicao}</Text>}
 
@@ -192,6 +204,7 @@ export default function LivroFormScreen({ route, navigation }) {
           onChangeText={setAno}
           placeholder="Ano de publicação"
           keyboardType="numeric"
+          placeholderTextColor={PLACEHOLDER_COLOR}
         />
         {errors.ano && <Text style={styles.errorText}>{errors.ano}</Text>}
 
@@ -203,6 +216,7 @@ export default function LivroFormScreen({ route, navigation }) {
           onChangeText={setExemplar}
           placeholder="Quantidade de exemplares"
           keyboardType="numeric"
+          placeholderTextColor={PLACEHOLDER_COLOR}
         />
         {errors.exemplar && (<Text style={styles.errorText}>{errors.exemplar}</Text>)}
         <Pressable
@@ -232,10 +246,20 @@ const styles = StyleSheet.create({
   statusBar: {
     barStyle: "light-content",
   },
+  header: {
+    marginTop: 0,
+    marginBottom: 20,
+  },
   title: {
-    fontSize: 24,
-    fontWeight: "700",
-    marginTop: 12,
+    fontSize: 26,
+    fontWeight: "800",
+    color: "#1A237E",
+    letterSpacing: -0.5,
+  },
+  subtitle: {
+    fontSize: 14,
+    color: "#6B7280",
+    marginTop: 4,
   },
   capa: {
     width: 120,
@@ -246,15 +270,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#E5E7EB",
   },
   placeholder: {
-  width: 120,
-  height: 160,
-  borderRadius: 8,
-  alignSelf: "center",
-  marginVertical: 10,
-  backgroundColor: "#E5E7EB",
-  justifyContent: "center",
-  alignItems: "center",
-  padding: 8,
+    width: 120,
+    height: 160,
+    borderRadius: 8,
+    alignSelf: "center",
+    marginVertical: 10,
+    backgroundColor: "#E5E7EB",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 8,
   },
   placeholderText: {
     color: "#6B7280",
