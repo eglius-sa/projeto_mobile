@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback} from "react";
 import {
   View,
   StatusBar,
@@ -8,6 +8,7 @@ import {
   Pressable,
   ActivityIndicator,
   RefreshControl,
+  TextInput,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -21,6 +22,9 @@ export default function LivroListScreen({ navigation }) {
   const [refreshing, setRefreshing] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
   const timeoutRef = useRef(null);
+  const [busca, setBusca] = useState("");
+  const [criterioFiltro, setCriterioFiltro] = useState("titulo");
+  const [criterioOrdem, setCriterioOrdem] = useState("padrao");
 
   useEffect(() => {
     return () => {
@@ -66,6 +70,42 @@ export default function LivroListScreen({ navigation }) {
     carregarLivros(false);
   };
 
+  function alternarFiltro() {
+    setCriterioFiltro((prev) => (prev === "titulo" ? "autor" : "titulo"));
+  }
+
+  function alternarOrdenacao() {
+    setCriterioOrdem((prev) => {
+      if (prev === "padrao") return "titulo";
+      if (prev === "titulo") return "autor";
+      return "padrao";
+    });
+  }
+
+
+ const livrosFiltradosEOrdenados = [...livros]
+    .filter((item) => {
+      if (busca.trim() === "") return true;
+      const termo = busca.toLowerCase();
+      const valorCampo =
+        criterioFiltro === "titulo" ? item.titulo : item.autor;
+      return valorCampo?.toLowerCase().includes(termo);
+    })
+    .sort((a, b) => {
+      if (criterioOrdem === "titulo") {
+        return (a.titulo || "").localeCompare(b.titulo || "", "pt-BR", {
+          sensitivity: "base",
+        });
+      }
+      if (criterioOrdem === "autor") {
+        return (a.autor || "").localeCompare(b.autor || "", "pt-BR", {
+          sensitivity: "base",
+        });
+      }
+      return 0;
+    });
+    
+
   function handleAdd() {
     navigation.navigate("LivroForm", {
       mode: "create",
@@ -109,6 +149,12 @@ export default function LivroListScreen({ navigation }) {
       />
     );
   }
+    const textoOrdenacao =
+    criterioOrdem === "padrao"
+      ? "Ordem: Padrão"
+      : criterioOrdem === "titulo"
+      ? "Ordem: Título (A-Z)"
+      : "Ordem: Autor (A-Z)";
 
   return (
     <SafeAreaView style={styles.safeArea} edges={["bottom", "top"]}>
@@ -121,6 +167,41 @@ export default function LivroListScreen({ navigation }) {
           </Pressable>
         </View>
 
+        
+        <View style={styles.controlsContainer}>
+          <View style={styles.searchRow}>
+            <TextInput
+              style={styles.searchInput}
+              placeholder={`Buscar por ${
+                criterioFiltro === "titulo" ? "título" : "autor"
+              }...`}
+              placeholderTextColor="#9CA3AF"
+              value={busca}
+              onChangeText={setBusca}
+            />
+            {busca.length > 0 && (
+              <Pressable
+                style={styles.clearButton}
+                onPress={() => setBusca("")}
+              >
+                <Text style={styles.clearButtonText}>X</Text>
+              </Pressable>
+            )}
+          </View>
+
+          <View style={styles.buttonsRow}>
+            <Pressable style={styles.controlButton} onPress={alternarFiltro}>
+              <Text style={styles.controlButtonText}>
+                Filtrar: {criterioFiltro === "titulo" ? "Título" : "Autor"}
+              </Text>
+            </Pressable>
+
+            <Pressable style={styles.controlButton} onPress={alternarOrdenacao}>
+              <Text style={styles.controlButtonText}>{textoOrdenacao}</Text>
+            </Pressable>
+          </View>
+        </View>
+
         {successMessage ? (
           <View style={styles.successBanner}>
             <Text style={styles.successBannerText}>{successMessage}</Text>
@@ -131,11 +212,11 @@ export default function LivroListScreen({ navigation }) {
           <ActivityIndicator size="large" style={styles.loading} />
         ) : (
           <FlatList
-            data={livros}
+            data={livrosFiltradosEOrdenados}
             keyExtractor={(item) => String(item.id)}
             renderItem={renderItem}
             contentContainerStyle={
-              livros.length === 0 && styles.emptyListContainer
+              livrosFiltradosEOrdenados.length === 0 && styles.emptyListContainer
             }
             ListEmptyComponent={
               <Text style={styles.emptyText}>Nenhum livro cadastrado.</Text>
@@ -175,6 +256,7 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: "700",
   },
+
   successBanner: {
     backgroundColor: "#D1FAE5",
     borderRadius: 8,
@@ -209,5 +291,53 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     color: "#6B7280",
+  },
+
+    controlsContainer: {
+    marginBottom: 12,
+    gap: 8,
+  },
+  searchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFF",
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: "#D1D5DB",
+    paddingHorizontal: 12,
+  },
+  searchInput: {
+    flex: 1,
+    height: 40,
+    fontSize: 14,
+    color: "#111827",
+  },
+  clearButton: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  clearButtonText: {
+    color: "#6B7280",
+    fontWeight: "700",
+    fontSize: 14,
+  },
+  buttonsRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  controlButton: {
+    flex: 1,
+    backgroundColor: "#E5E7EB",
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#D1D5DB",
+  },
+  controlButtonText: {
+    color: "#1F2937",
+    fontSize: 13,
+    fontWeight: "600",
   },
 });
