@@ -8,7 +8,7 @@ export default function LivroItem({ livro, onPress, onDelete }) {
         source={
           livro.imagem
                       //`http://IP_DO_SERVIDOR:8080/uploads/livros/${livro.imagem}`
-            ? { uri: `http://192.168.1.19:8080/uploads/livros/${livro.imagem}` }
+            ? { uri: `http://192.168.3.85:8080/uploads/livros/${livro.imagem}` }
             : require("../../../assets/sem_capa.jpg")
         }
         style={styles.capa}
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   deleteButton: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: "#fedbdb",
+    backgroundColor: "#f2c6c6",
     borderRadius: 6,
   },
   editText: {

@@ -14,7 +14,7 @@ import { api } from "../service/api";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const PLACEHOLDER_COLOR = "#9CA3AF";
-const URL_IMAGENS = "http://192.168.1.19:8080/uploads/livros/";
+const URL_IMAGENS = "http://192.168.3.85:8080/uploads/livros/";
 
 export default function LivroFormScreen({ route, navigation }) {
   const { mode, livro, onSuccess } = route.params || {};
@@ -122,7 +122,7 @@ export default function LivroFormScreen({ route, navigation }) {
           <Text style={styles.subtitle}>
             {mode === "edit"
               ? "Atualize os dados do livro"
-              : "Preencha os dados para cadastrar"}
+              : "Preencha os dados para cadastrar"}{"\nCampos com * são obrigatórios"}
           </Text>
         </View>
         
@@ -157,7 +157,7 @@ export default function LivroFormScreen({ route, navigation }) {
           </Text>
         </Pressable>
 
-        <Text style={styles.label}>Título</Text>
+        <Text style={styles.label}>Título*</Text>
         <TextInput
           style={styles.input}
           value={titulo}
@@ -167,7 +167,7 @@ export default function LivroFormScreen({ route, navigation }) {
         />
         {errors.titulo && <Text style={styles.errorText}>{errors.titulo}</Text>}
 
-        <Text style={styles.label}>Autor</Text>
+        <Text style={styles.label}>Autor*</Text>
         <TextInput
           style={styles.input}
           value={autor}
@@ -177,7 +177,7 @@ export default function LivroFormScreen({ route, navigation }) {
         />
         {errors.autor && <Text style={styles.errorText}>{errors.autor}</Text>}
 
-        <Text style={styles.label}>ISBN</Text>
+        <Text style={styles.label}>ISBN*</Text>
         <TextInput
           style={styles.input}
           value={isbn}
@@ -197,7 +197,7 @@ export default function LivroFormScreen({ route, navigation }) {
         />
         {errors.edicao && <Text style={styles.errorText}>{errors.edicao}</Text>}
 
-        <Text style={styles.label}>Ano</Text>
+        <Text style={styles.label}>Ano*</Text>
         <TextInput
           style={styles.input}
           value={ano}
@@ -209,7 +209,7 @@ export default function LivroFormScreen({ route, navigation }) {
         {errors.ano && <Text style={styles.errorText}>{errors.ano}</Text>}
 
 
-        <Text style={styles.label}>Exemplares</Text>
+        <Text style={styles.label}>Exemplares*</Text>
         <TextInput
           style={styles.input}
           value={String(exemplar)}
